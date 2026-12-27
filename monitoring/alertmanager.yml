@@ -16,5 +16,5 @@ route:
 receivers:
   - name: gmail
     email_configs:
-      - to: mohsin4worknow@gmail.com
+      - to: qasimalik@gmail.com
         send_resolved: true
