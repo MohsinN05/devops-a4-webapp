@@ -1,0 +1,38 @@
+groups:
+  - name: webapp-alerts
+    rules:
+      - alert: NodeDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Exporter on {{ $labels.instance }} is unreachable"
+          description: "The Node Exporter on {{ $labels.instance }} has been unreachable for more than 1 minute."
+
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage on {{ $labels.instance }} has been above 80% for more than 2 minutes (current: {{ $value | printf \"%.1f\" }}%)."
+
+      - alert: DatabaseDown
+        expr: probe_success{job="blackbox-tcp"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database server {{ $labels.instance }} is down"
+          description: "The TCP probe of the database server {{ $labels.instance }} has been failing for more than 1 minute."
+
+      - alert: HighPageResponseTime
+        expr: probe_duration_seconds{job="blackbox-http"} > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time of the home page {{ $labels.instance }}"
+          description: "The home page {{ $labels.instance }} has been taking more than 1 second to respond for more than 2 minutes (current: {{ $value | printf \"%.2f\" }}s)."
